@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+litellm
+sqlalchemy
+jinja2
+pydantic
+python-dotenv

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACOL Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0f172a; color: #f8fafc; }
+        .card { background-color: #1e293b; border: 1px solid #334155; border-radius: 0.5rem; }
+    </style>
+</head>
+<body class="p-8 font-sans">
+    <div class="max-w-6xl mx-auto">
+        <h1 class="text-3xl font-bold mb-8 text-blue-400">ACOL Inference Control Plane</h1>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="card p-6">
+                <h2 class="text-sm text-slate-400 uppercase tracking-wider mb-2">Total Requests</h2>
+                <p class="text-4xl font-semibold">{{ total_requests }}</p>
+            </div>
+            <div class="card p-6">
+                <h2 class="text-sm text-slate-400 uppercase tracking-wider mb-2">Total Spend</h2>
+                <p class="text-4xl font-semibold text-emerald-400">{{ total_cost }}</p>
+            </div>
+            <div class="card p-6">
+                <h2 class="text-sm text-slate-400 uppercase tracking-wider mb-2">Total Tokens</h2>
+                <p class="text-4xl font-semibold text-indigo-400">{{ total_tokens }}</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="card p-6 lg:col-span-1">
+                <h2 class="text-xl font-semibold mb-4">Model Routing</h2>
+                <ul class="space-y-3">
+                    {% for model, count in model_stats %}
+                    <li class="flex justify-between items-center border-b border-slate-700 pb-2">
+                        <span class="font-mono text-sm">{{ model }}</span>
+                        <span class="bg-blue-900 text-blue-200 py-1 px-3 rounded-full text-xs">{{ count }}</span>
+                    </li>
+                    {% endfor %}
+                    {% if not model_stats %}
+                    <p class="text-slate-500 text-sm">No routing data yet.</p>
+                    {% endif %}
+                </ul>
+            </div>
+            
+            <div class="card p-6 lg:col-span-2">
+                <h2 class="text-xl font-semibold mb-4">Recent Executions</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-700 text-sm text-slate-400">
+                                <th class="pb-3 px-2">Task Type</th>
+                                <th class="pb-3 px-2">Complexity</th>
+                                <th class="pb-3 px-2">Requested -> Routed</th>
+                                <th class="pb-3 px-2 text-right">Cost</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm">
+                            {% for log in recent_logs %}
+                            <tr class="border-b border-slate-800 hover:bg-slate-800 transition">
+                                <td class="py-3 px-2">{{ log.task_type }}</td>
+                                <td class="py-3 px-2 text-emerald-400">{{ "%.2f"|format(log.complexity_score) }}</td>
+                                <td class="py-3 px-2 font-mono text-xs">
+                                    {{ log.model_requested }} <br/>
+                                    <span class="text-slate-500">↳ {{ log.model_routed }}</span>
+                                </td>
+                                <td class="py-3 px-2 text-right">${{ "%.5f"|format(log.cost) }}</td>
+                            </tr>
+                            {% endfor %}
+                            {% if not recent_logs %}
+                            <tr><td colspan="4" class="py-4 text-center text-slate-500">No recent executions.</td></tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
